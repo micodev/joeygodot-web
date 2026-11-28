@@ -5,6 +5,14 @@
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>Yu-Gi-Oh! Power of Chaos — Joey the Passion</title>
 		<style>
+:root {
+	color-scheme: dark;
+	--ember: #f5a447;
+	--gold: #f4d18a;
+	--ink: #080b14;
+	--muted: #a7a7b3;
+}
+
 html, body, #canvas {
 	margin: 0;
 	padding: 0;
@@ -26,68 +34,201 @@ body {
 	outline: none;
 }
 
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
 #status {
-	background-color: #242424;
+	position: fixed;
+	inset: 0;
+	z-index: 5;
 	display: flex;
-	flex-direction: column;
-	justify-content: center;
 	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+	padding: 28px;
+	background:
+		radial-gradient(ellipse at 50% 42%, rgba(116, 52, 33, 0.3), transparent 38%),
+		radial-gradient(ellipse at 50% 100%, rgba(32, 38, 67, 0.48), transparent 58%),
+		var(--ink);
 	visibility: hidden;
 }
 
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
+.loading-screen {
+	position: relative;
+	display: flex;
+	width: min(100%, 440px);
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
 }
 
-#status-splash.show-image--false {
-	display: none;
+.loading-screen::before,
+.loading-screen::after {
+	position: absolute;
+	z-index: -1;
+	width: 1px;
+	height: 220px;
+	background: linear-gradient(transparent, rgba(244, 209, 138, 0.32), transparent);
+	content: "";
 }
 
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
+.loading-screen::before {
+	top: 22px;
+	left: 0;
 }
 
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
+.loading-screen::after {
+	right: 0;
+	bottom: 100px;
 }
 
-#status-progress, #status-notice {
-	display: none;
+.card-emblem {
+	position: relative;
+	display: grid;
+	width: 96px;
+	height: 132px;
+	place-items: center;
+	margin: 0 0 34px;
+	border: 1px solid rgba(244, 209, 138, 0.72);
+	border-radius: 6px;
+	background:
+		linear-gradient(145deg, rgba(245, 164, 71, 0.12), transparent 42%),
+		linear-gradient(30deg, #12121c, #22202b 52%, #10131d);
+	box-shadow:
+		0 0 0 5px rgba(244, 209, 138, 0.045),
+		0 0 42px rgba(228, 100, 46, 0.28),
+		inset 0 0 24px rgba(245, 164, 71, 0.08);
+	transform: rotate(-5deg);
+	animation: card-rise 3.2s ease-in-out infinite;
+}
+
+.card-emblem::before {
+	position: absolute;
+	inset: 7px;
+	border: 1px solid rgba(244, 209, 138, 0.3);
+	border-radius: 3px;
+	content: "";
+}
+
+.card-sigil {
+	color: var(--gold);
+	font-family: Georgia, serif;
+	font-size: 46px;
+	text-shadow: 0 0 20px rgba(245, 164, 71, 0.8);
+}
+
+.loading-kicker {
+	margin: 0 0 11px;
+	color: var(--ember);
+	font: 600 10px/1.4 "Avenir Next", Avenir, sans-serif;
+	letter-spacing: 0.26em;
+	text-transform: uppercase;
+}
+
+.loading-title {
+	margin: 0;
+	color: #f7f2e9;
+	font: 500 clamp(26px, 6vw, 34px)/1.15 Georgia, "Times New Roman", serif;
+	letter-spacing: 0.025em;
+}
+
+.loading-subtitle {
+	min-height: 20px;
+	margin: 12px 0 27px;
+	color: var(--muted);
+	font: 13px/1.5 "Avenir Next", Avenir, sans-serif;
+}
+
+.loading-meter {
+	display: flex;
+	width: min(100%, 310px);
+	align-items: center;
+	gap: 12px;
 }
 
 #status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
+	display: block;
+	width: 100%;
+	height: 3px;
+	appearance: none;
+	border: 0;
+	border-radius: 4px;
+	background: rgba(255, 255, 255, 0.12);
+	overflow: hidden;
+}
+
+#status-progress::-webkit-progress-bar {
+	border-radius: 4px;
+	background: rgba(255, 255, 255, 0.12);
+}
+
+#status-progress::-webkit-progress-value {
+	border-radius: 4px;
+	background: linear-gradient(90deg, #c45c36, var(--gold));
+	box-shadow: 0 0 12px rgba(245, 164, 71, 0.6);
+	transition: width 180ms ease-out;
+}
+
+#status-progress::-moz-progress-bar {
+	border-radius: 4px;
+	background: linear-gradient(90deg, #c45c36, var(--gold));
+	box-shadow: 0 0 12px rgba(245, 164, 71, 0.6);
+}
+
+#loading-percent {
+	min-width: 34px;
+	color: var(--gold);
+	font: 11px/1 "Avenir Next", Avenir, sans-serif;
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+.loading-footnote {
+	margin: 40px 0 0;
+	color: rgba(214, 211, 221, 0.52);
+	font: 9px/1.5 "Avenir Next", Avenir, sans-serif;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
 }
 
 #status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
+	display: none;
+	max-height: min(30vh, 220px);
+	width: min(100%, 360px);
+	margin-top: 20px;
+	padding: 14px 16px;
+	overflow: auto;
+	border: 1px solid rgba(244, 129, 106, 0.48);
+	border-radius: 4px;
+	background: rgba(73, 28, 35, 0.55);
+	color: #f2d9d5;
+	font: 12px/1.6 "Avenir Next", Avenir, sans-serif;
+	text-align: left;
+	white-space: pre-wrap;
+}
+
+@keyframes card-rise {
+	0%, 100% { transform: translateY(0) rotate(-5deg); }
+	50% { transform: translateY(-9px) rotate(-2deg); }
+}
+
+@media (max-width: 480px) {
+	#status {
+		padding: 22px;
+	}
+
+	.card-emblem {
+		width: 82px;
+		height: 112px;
+		margin-bottom: 28px;
+	}
+
+	.loading-footnote {
+		margin-top: 32px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.card-emblem {
+		animation: none;
+	}
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="home.icon.png" />
@@ -103,10 +244,19 @@ body {
 			Your browser does not support JavaScript.
 		</noscript>
 
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="home.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
+		<div id="status" role="status" aria-live="polite">
+			<div class="loading-screen">
+				<div class="card-emblem" aria-hidden="true"><span class="card-sigil">✦</span></div>
+				<p class="loading-kicker">Power of Chaos · Joey the Passion</p>
+				<h1 id="loading-title" class="loading-title">Preparing the duel</h1>
+				<p id="loading-subtitle" class="loading-subtitle">Shuffling the deck...</p>
+				<div class="loading-meter">
+					<progress id="status-progress" aria-label="Game loading progress"></progress>
+					<span id="loading-percent">READY</span>
+				</div>
+				<div id="status-notice" role="alert"></div>
+				<p id="loading-footnote" class="loading-footnote">The arena is awakening</p>
+			</div>
 		</div>
 
 		<script src="home.js"></script>
@@ -119,6 +269,10 @@ const engine = new Engine(GODOT_CONFIG);
 	const statusOverlay = document.getElementById('status');
 	const statusProgress = document.getElementById('status-progress');
 	const statusNotice = document.getElementById('status-notice');
+	const loadingTitle = document.getElementById('loading-title');
+	const loadingSubtitle = document.getElementById('loading-subtitle');
+	const loadingPercent = document.getElementById('loading-percent');
+	const loadingFootnote = document.getElementById('loading-footnote');
 
 	let initializing = true;
 	let statusMode = '';
@@ -134,6 +288,7 @@ const engine = new Engine(GODOT_CONFIG);
 		}
 		statusOverlay.style.visibility = 'visible';
 		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
+		loadingPercent.style.display = mode === 'progress' ? 'block' : 'none';
 		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
 		statusMode = mode;
 	}
@@ -151,6 +306,9 @@ const engine = new Engine(GODOT_CONFIG);
 
 	function displayFailureNotice(err) {
 		console.error(err);
+		loadingTitle.textContent = 'The duel could not begin';
+		loadingSubtitle.textContent = 'Check the message below and try again.';
+		loadingFootnote.textContent = 'Duel system error';
 		if (err instanceof Error) {
 			setStatusNotice(err.message);
 		} else if (typeof err === 'string') {
@@ -204,9 +362,13 @@ const engine = new Engine(GODOT_CONFIG);
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
 					statusProgress.max = total;
+					loadingPercent.textContent = Math.floor(current / total * 100) + '%';
+					loadingSubtitle.textContent = 'Summoning the game assets...';
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');
+					loadingPercent.textContent = 'LOADING';
+					loadingSubtitle.textContent = 'Shuffling the deck...';
 				}
 			},
 		}).then(() => {
@@ -217,4 +379,3 @@ const engine = new Engine(GODOT_CONFIG);
 		</script>
 	</body>
 </html>
-
